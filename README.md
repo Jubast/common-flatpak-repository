@@ -111,9 +111,17 @@ shared by several apps live in `apps/shared/`. `io.github.Cyan4973.xxHash` is
 a minimal CLI example; `com.stablyai.orca` packages a prebuilt binary via
 `extra-data`.
 
+**Update Orca**: `.github/workflows/update-orca.yml` runs daily. It uses
+[flatpak-external-data-checker](https://github.com/flathub-infra/flatpak-external-data-checker)
+and the `x-checker-data` in the Orca manifest to bump the `.deb` url, sha256,
+size and the metainfo release, and opens a `build(orca): bump to <version>`
+PR. Merge it, wait for the publish, then run `flatpak update`.
+
 **Setup**: add the Actions secrets `GPG_PRIVATE_KEY` (base64 of the private
 key, `secrets.local/gpg-private-key.b64`) and `GPG_KEY_ID`
-(the key fingerprint), and serve GitHub Pages from the root of `gh-pages`.
+(the key fingerprint), serve GitHub Pages from the root of `gh-pages`, and
+enable Settings, Actions, General, "Allow GitHub Actions to create and approve
+pull requests" for the Orca update workflow.
 
 **Rotate the signing key**: replace both secrets and
 `keys/repo-public.gpg.asc`; users then remove and re-add the remote.
