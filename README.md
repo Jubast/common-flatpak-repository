@@ -115,7 +115,8 @@ a minimal CLI example; `com.stablyai.orca` packages a prebuilt binary via
 [flatpak-external-data-checker](https://github.com/flathub-infra/flatpak-external-data-checker)
 and the `x-checker-data` in the Orca manifest to bump the `.deb` url, sha256,
 size and the metainfo release, and opens a `build(orca): bump to <version>`
-PR. Merge it, wait for the publish, then run `flatpak update`.
+PR. Merge it, wait for the publish, then run `flatpak update`. The checker
+image is pinned by digest and is refreshed by hand.
 
 **Setup**: add the Actions secrets `GPG_PRIVATE_KEY` (base64 of the private
 key, `secrets.local/gpg-private-key.b64`) and `GPG_KEY_ID`
