@@ -60,6 +60,12 @@ modules:
         url: https://github.com/stablyai/orca/releases/download/v1.4.285/orca-ide_1.4.285_amd64.deb
         sha256: 27552e3a2852c7663b7b174713e36a8a60d29d225e5b2b253b4c3aad394dcc4b
         size: 196071868
+        x-checker-data:
+          type: github
+          repo: stablyai/orca
+          tag-pattern: '^v([0-9.]+)$'
+          asset-name: orca-ide_${version}_amd64.deb
+          is-main-source: true
       - type: file
         path: apply_extra.sh
       - type: file
