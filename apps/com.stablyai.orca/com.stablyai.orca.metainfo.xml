@@ -47,14 +47,18 @@
     <control>keyboard</control>
     <control>pointing</control>
   </recommends>
-  <content_rating type="oars-1.1" />
+  <content_rating type="oars-1.1"/>
   <provides>
     <binary>orca</binary>
   </provides>
   <releases>
-    <release version="1.4.285" date="2026-12-01" />
-    <release version="1.4.280" date="2026-11-27" />
-    <release version="1.4.272" date="2026-11-23" />
-    <release version="1.4.197" date="2026-09-04" />
+    <release version="1.4.291" date="2026-12-05">
+      <url type="details">https://github.com/stablyai/orca/releases/tag/v1.4.291</url>
+      <description></description>
+    </release>
+    <release version="1.4.285" date="2026-12-01"/>
+    <release version="1.4.280" date="2026-11-27"/>
+    <release version="1.4.272" date="2026-11-23"/>
+    <release version="1.4.197" date="2026-09-04"/>
   </releases>
 </component>
