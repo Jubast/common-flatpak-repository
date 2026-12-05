@@ -111,7 +111,7 @@ jobs:
           echo "<!doctype html><html><head><meta charset=\"utf-8\"><title>${REPO_NAME}</title></head><body>"
           echo "<h1>${REPO_NAME} Flatpak Repository</h1>"
           echo "<p>Add this remote:</p>"
-          echo "<pre>flatpak remote-add --if-not-exists ${REPO_NAME} ${REPO_URL}/index.flatpakrepo</pre>"
+          echo "<pre>flatpak remote-add --if-not-exists common ${REPO_URL}/index.flatpakrepo</pre>"
           echo "</body></html>"
           } > public/index.html
           # GitHub Pages runs Jekyll by default, which excludes files/dirs starting
