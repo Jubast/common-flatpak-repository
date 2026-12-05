@@ -20,7 +20,7 @@ The apps use runtimes from Flathub, so add both remotes:
 
 ```sh
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --if-not-exists common-flatpak-repository https://jubast.github.io/common-flatpak-repository/index.flatpakrepo
+flatpak remote-add --if-not-exists common https://jubast.github.io/common-flatpak-repository/index.flatpakrepo
 ```
 
 The `.flatpakrepo` file carries the signing key, so every download is
@@ -31,19 +31,19 @@ fingerprint: `38967A136E8DAF9FBC6C19649831A0DBE305B746` (public key in
 ### List the apps
 
 ```sh
-flatpak remote-ls --app common-flatpak-repository
+flatpak remote-ls --app common
 ```
 
 ### Install and run
 
 ```sh
-flatpak install common-flatpak-repository com.stablyai.orca
+flatpak install common com.stablyai.orca
 flatpak run com.stablyai.orca
 
-flatpak install common-flatpak-repository dev.herdr.app
+flatpak install common dev.herdr.app
 flatpak run dev.herdr.app
 
-flatpak install common-flatpak-repository io.github.Cyan4973.xxHash
+flatpak install common io.github.Cyan4973.xxHash
 flatpak run io.github.Cyan4973.xxHash --help
 ```
 
@@ -60,20 +60,7 @@ flatpak override --user --filesystem=home dev.herdr.app
 ```sh
 flatpak update com.stablyai.orca   # one app
 flatpak update                     # all apps and runtimes
-```
-
-### Refresh the remote
-
-Refresh the app list and descriptions shown in software centers:
-
-```sh
-flatpak update --appstream common-flatpak-repository
-```
-
-If the repository URL changes, point the remote at the new one:
-
-```sh
-flatpak remote-modify --url=https://jubast.github.io/common-flatpak-repository/repo common-flatpak-repository
+flatpak update --appstream common  # refresh the app list shown in software centers
 ```
 
 ### Uninstall
@@ -82,17 +69,16 @@ flatpak remote-modify --url=https://jubast.github.io/common-flatpak-repository/r
 flatpak uninstall com.stablyai.orca                 # keep its data in ~/.var/app
 flatpak uninstall --delete-data com.stablyai.orca   # remove its data too
 flatpak uninstall --unused                          # remove runtimes no app needs
-flatpak remote-delete common-flatpak-repository
+flatpak remote-delete common
 ```
 
 ## Troubleshooting
 
-**`GPG verification enabled, but no summary found`**: the remote points at an
-old URL. `flatpak remotes -d` shows its name and URL. A remote named
-`common-flatpack-repository` needs:
+**`GPG verification enabled, but no summary found`**: the remote points at the
+wrong URL. `flatpak remotes -d` shows it; set the right one:
 
 ```sh
-flatpak remote-modify --url=https://jubast.github.io/common-flatpak-repository/repo common-flatpack-repository
+flatpak remote-modify --url=https://jubast.github.io/common-flatpak-repository/repo common
 ```
 
 **Install fails on a missing `org.freedesktop.Platform` runtime**: add the
