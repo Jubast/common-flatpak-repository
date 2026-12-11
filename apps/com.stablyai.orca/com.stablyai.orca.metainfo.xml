@@ -52,9 +52,13 @@
     <binary>orca</binary>
   </provides>
   <releases>
+    <release version="1.4.306" date="2026-12-11">
+      <url type="details">https://github.com/stablyai/orca/releases/tag/v1.4.306</url>
+      <description></description>
+    </release>
     <release version="1.4.302" date="2026-12-09">
       <url type="details">https://github.com/stablyai/orca/releases/tag/v1.4.302</url>
-      <description></description>
+      <description/>
     </release>
     <release version="1.4.299" date="2026-12-08">
       <url type="details">https://github.com/stablyai/orca/releases/tag/v1.4.299</url>
