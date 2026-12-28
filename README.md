@@ -100,9 +100,12 @@ a minimal CLI example; `com.stablyai.orca` packages a prebuilt binary via
 **Update Orca**: `.github/workflows/update-orca.yml` runs daily. It uses
 [flatpak-external-data-checker](https://github.com/flathub-infra/flatpak-external-data-checker)
 and the `x-checker-data` in the Orca manifest to bump the `.deb` url, sha256,
-size and the metainfo release, and opens a `build(orca): bump to <version>`
-PR. Merge it, wait for the publish, then run `flatpak update`. The checker
-image is pinned by digest and is refreshed by hand.
+size and the metainfo release. If the manifest changed anywhere else, the
+run fails. Otherwise it opens a `build(orca): bump to <version>` PR, builds
+and publishes it through the build workflow and merges it, then publishes
+`main` again if `main` moved meanwhile; a PR whose build fails stays open.
+The checker image and the build container are pinned by digest and are
+refreshed by hand.
 
 **Setup**: add the Actions secrets `GPG_PRIVATE_KEY` (base64 of the private
 key, `secrets.local/gpg-private-key.b64`) and `GPG_KEY_ID`

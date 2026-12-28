@@ -12,6 +12,9 @@ concurrency:
 jobs:
   update-orca:
     runs-on: ubuntu-latest
+    outputs:
+      pr: ${{ steps.pr.outputs.pull-request-number }}
+      sha: ${{ steps.pr.outputs.pull-request-head-sha }}
     permissions:
       contents: write
       pull-requests: write
@@ -36,9 +39,20 @@ jobs:
           fi
           echo "value=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+      - name: Check the manifest changed only url, sha256 and size
+        run: |
+          if git diff -U0 -- "$MANIFEST" | grep -E '^[-+]' | grep -vE '^(---|\+\+\+) ' | grep -vE '^[-+] +(url|sha256|size): '; then
+            echo "::error::Unexpected change in $MANIFEST"
+            exit 1
+          fi
+
+      - id: pr
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           branch: build/orca-update
+          add-paths: |
+            ${{ env.MANIFEST }}
+            apps/com.stablyai.orca/com.stablyai.orca.metainfo.xml
           commit-message: 'build(orca): bump to ${{ steps.version.outputs.value }}'
           title: 'build(orca): bump to ${{ steps.version.outputs.value }}'
           body: |
@@ -46,3 +60,36 @@ jobs:
 
             The checker also rewrites the metainfo release entry, which can show cosmetic reformatting (self-closing tags, empty description).
           delete-branch: true
+
+  # A merge made with GITHUB_TOKEN starts no push workflow, so publish here,
+  # from the PR head, and merge only after the build succeeded. If main then
+  # differs from what was published, publish main again.
+  publish:
+    needs: update-orca
+    if: needs.update-orca.outputs.pr != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build-and-publish.yml
+    with:
+      ref: ${{ needs.update-orca.outputs.sha }}
+    secrets: inherit
+
+  merge:
+    needs: [update-orca, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ needs.update-orca.outputs.pr }}
+          SHA: ${{ needs.update-orca.outputs.sha }}
+        run: |
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$SHA"
+          merged=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json mergeCommit --jq .mergeCommit.oid)
+          tree() { gh api "repos/$GITHUB_REPOSITORY/commits/$1" --jq .commit.tree.sha; }
+          if [ "$(tree "$merged")" != "$(tree "$SHA")" ]; then
+            gh workflow run build-and-publish.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi
