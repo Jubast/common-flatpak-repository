@@ -39,10 +39,20 @@ jobs:
           fi
           echo "value=$version" >> "$GITHUB_OUTPUT"
 
+      - name: Check the manifest changed only url, sha256 and size
+        run: |
+          if git diff -U0 -- "$MANIFEST" | grep -E '^[-+]' | grep -vE '^(---|\+\+\+) ' | grep -vE '^[-+] +(url|sha256|size): '; then
+            echo "::error::Unexpected change in $MANIFEST"
+            exit 1
+          fi
+
       - id: pr
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           branch: build/orca-update
+          add-paths: |
+            ${{ env.MANIFEST }}
+            apps/com.stablyai.orca/com.stablyai.orca.metainfo.xml
           commit-message: 'build(orca): bump to ${{ steps.version.outputs.value }}'
           title: 'build(orca): bump to ${{ steps.version.outputs.value }}'
           body: |
