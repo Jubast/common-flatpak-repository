@@ -7,6 +7,12 @@ on:
       - 'apps/**'
       - '.github/workflows/build-and-publish.yml'
   workflow_dispatch: {}
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to build and publish
+        type: string
+        required: true
 
 concurrency:
   group: publish-flatpak-repo
@@ -26,8 +32,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout main
+      - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Fetch existing gh-pages content
         run: |
