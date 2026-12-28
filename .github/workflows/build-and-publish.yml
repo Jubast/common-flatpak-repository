@@ -25,9 +25,10 @@ jobs:
     # expects a flathub remote to already exist; a bare ubuntu-latest runner has none
     # of that, and Ubuntu 24.04's AppArmor userns restrictions break bwrap even if the
     # binaries were installed manually. Run inside the container image the action's
-    # own docs recommend, tagged to match the manifest's runtime-version ('25.08').
+    # own docs recommend: its freedesktop-25.08 tag, matching the manifest's
+    # runtime-version, pinned by digest.
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
+      image: ghcr.io/flathub-infra/flatpak-github-actions@sha256:91fd24b30a2c8838be7178fbf1a5551fac648d2e449014809f5a9273f0edb1eb
       options: --privileged
     permissions:
       contents: write
