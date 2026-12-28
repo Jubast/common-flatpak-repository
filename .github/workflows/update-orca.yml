@@ -62,7 +62,8 @@ jobs:
           delete-branch: true
 
   # A merge made with GITHUB_TOKEN starts no push workflow, so publish here,
-  # from the PR head, and merge only after the build succeeded.
+  # from the PR head, and merge only after the build succeeded. If main then
+  # differs from what was published, publish main again.
   publish:
     needs: update-orca
     if: needs.update-orca.outputs.pr != ''
@@ -77,6 +78,7 @@ jobs:
     needs: [update-orca, publish]
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -84,4 +86,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ needs.update-orca.outputs.pr }}
           SHA: ${{ needs.update-orca.outputs.sha }}
-        run: gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$SHA"
+        run: |
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$SHA"
+          merged=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json mergeCommit --jq .mergeCommit.oid)
+          tree() { gh api "repos/$GITHUB_REPOSITORY/commits/$1" --jq .commit.tree.sha; }
+          if [ "$(tree "$merged")" != "$(tree "$SHA")" ]; then
+            gh workflow run build-and-publish.yml --repo "$GITHUB_REPOSITORY" --ref main
+          fi
