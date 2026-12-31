@@ -57,9 +57,9 @@ modules:
         filename: orca.deb
         only-arches:
           - x86_64
-        url: https://github.com/stablyai/orca/releases/download/v1.4.327/orca-ide_1.4.327_amd64.deb
-        sha256: 9e3226c6688f91e1f41ca586917ae042244069f24495fb076164b45f16085ab9
-        size: 262300140
+        url: https://github.com/stablyai/orca/releases/download/v1.4.329/orca-ide_1.4.329_amd64.deb
+        sha256: ca5a2e44e23787ea479b81019942a16c2b41612802c9f63fcf0b38f29c807d3a
+        size: 266133400
         x-checker-data:
           type: github
           repo: stablyai/orca
